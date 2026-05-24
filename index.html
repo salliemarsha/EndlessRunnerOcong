@@ -1,28 +1,50 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser-arcade-physics.min.js"></script>
-        <script src="sceneMenu.js"></script>
-        <script src="scenePlay.js"></script>
-        <script src="phaser.js"></script>
-    </head>
-    <body>
-    </script>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocong 👻</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+    <script src="sceneMenu.js"></script>
+    <script src="scenePlay.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
     <script>
         const config = {
-            type: Pasher.AUTO,
-            width: 1024,
-            height: 768,
+            type: Phaser.AUTO,
+            width: window.innerWidth,
+            height: window.innerHeight,
+            parent: 'game-container',
+            scale: {
+                mode: Phaser.Scale.FIT,
+                autoCenter: Phaser.Scale.CENTER_BOTH
+            },
             scene: [sceneMenu, scenePlay],
             physics: {
                 default: 'arcade',
                 arcade: {
-                    gravity: {y: 200}
+                    gravity: { y: 0 }
                 }
             }
         };
 
         const game = new Phaser.Game(config);
     </script>
-    </body>
+</body>
 </html>

@@ -3,101 +3,111 @@ var sceneMenu = new Phaser.Class({
     initialize: function(){
         Phaser.Scene.call(this, {"key": "sceneMenu"});
     },
-    init(){},
-    preload(){
+    init: function(){},
+    preload: function(){
+        // Memuat gambar/spritesheet asli dari modul
         this.load.image('bg_start', 'assets/images/bg_start.png');
-        this.load.image('bg_play', 'assets/images/bg_play.png');
-        this.load.image('title_game', 'assets/images/title_game.png');
         this.load.image('btn_play', 'assets/images/btn_play.png');
+        this.load.image('title_game', 'assets/images/title_game.png');
         this.load.image('panel_skor', 'assets/images/panel_skor.png');
+
+        // Memuat file audio asli dari screenshot struktur folder modul kamu
+        this.load.audio('snd_ambience', 'assets/audio/ambience.mp3');
+        this.load.audio('snd_touch', 'assets/audio/touch.mp3');
+        this.load.audio('snd_transisi_menu', 'assets/audio/transisi_menu.mp3');
     },
 
-    create(){
-        // Menambahkan background ke dalam scene
-        this.add.image(1024/2, 768/2, 'bg_start');
+    create: function(){
+        // Mengambil ukuran canvas langsung dari sistem internal scene
+        var canvasW = this.sys.game.canvas.width;
+        var canvasH = this.sys.game.canvas.height;
 
-         // Menambahkan sprite tombol play ke dalam scene
-        var btnPlay = this.add.image(1024/2, 768/2 + 75, 'btn_play');
+        // --- LANGKAH #3: MENGISI VARIABEL TAMPILAN RESPONSIVE ---
+        X_POSITION = {
+            LEFT: 0,
+            CENTER: canvasW / 2,
+            RIGHT: canvasW,
+        };
+
+        Y_POSITION = {
+            TOP: 0,
+            CENTER: canvasH / 2,
+            BOTTOM: canvasH,
+        };
+
+        // --- LANGKAH #2: MENGISIKAN VARIABEL GLOBAL AUDIO (BGM) ---
+        if(typeof snd_ambience === 'undefined' || snd_ambience == null){
+            window.snd_ambience = this.sound.add('snd_ambience');
+            snd_ambience.loop = true;
+            snd_ambience.setVolume(0.35);
+            snd_ambience.play();
+        }
+
+        // --- LANGKAH #3 (AUDIO): MENAMBAHKAN EFEK SUARA SCENE MENU ---
+        this.snd_touch = this.sound.add('snd_touch');
+        var snd_transisi = this.sound.add('snd_transisi_menu');
+
+        // --- LANGKAH #4: MEMBUAT SPRITE MENJADI RESPONSIF ---
+        // 1. Background tepat di tengah
+        var bg = this.add.image(X_POSITION.CENTER, Y_POSITION.CENTER, "bg_start");
+        bg.setDisplaySize(canvasW, canvasH);
+
+        // 2. Tombol Play (Posisinya pas di tengah agak ke bawah dikit agar seimbang)
+        var btnPlay = this.add.image(X_POSITION.CENTER, Y_POSITION.CENTER + 50, "btn_play");
         btnPlay.setInteractive();
-        // Menambahkan variabel penanda apakah tombol di klik atau tidak
-        var btnClicked = false;
+        btnPlay.setDepth(5); 
 
-        // Menambahkan judul game
-        this.titleGame = this.add.image(1024/2, 200, 'title_game');
+        // --- ANIMASI JUDUL GAME & AUDIO TRANSISI (LANGKAH #4 AUDIO) ---
+        // Judul diletakkan di area atas (CENTER - 150)
+        this.titleGame = this.add.image(X_POSITION.CENTER, Y_POSITION.CENTER - 150, 'title_game');
         this.titleGame.setDepth(10);
-        // Mengurangi posisi y judul game sebanyak 384 pixel
-        this.titleGame.y -= 384;
-
+        
         var diz = this;
 
-        // Menambahkan animasi judul game
         this.tweens.add({
             targets: diz.titleGame,
             ease: 'Bounce.easeOut',
             duration: 750,
             delay: 250,
-            y: 200
+            y: Y_POSITION.CENTER - 150,
+            onComplete: function(){
+                snd_transisi.play();
+            }
         });
 
-        // Mengatur scale awal btnPlay menjadi 0
-        btnPlay.setScale(0);
-
-        // Menambahkan animasi ke tombol Play
-        this.tweens.add({
-            targets: btnPlay,
-            ease: 'Back',
-            duration: 500,
-            delay: 750,
-            scaleX: 1,
-            scaleY: 1
-        });
-
-        this.titleGame.setScale(0);
-
-        // Animasi title
-        this.tweens.add({
-            targets: diz.titleGame,
-            ease: 'Elastic',
-            duration: 750,
-            delay: 1000,
-            scaleX: 1,
-            scaleY: 1
-        })
+        // --- KONTROL DETEKSI KLIK INTERAKTIF TOMBOL ---
+        this.input.on('gameobjectup', function(pointer, gameObject){
+            if(gameObject == btnPlay){
+                btnPlay.setTint(0xffffff);
+                diz.snd_touch.play();
+                diz.scene.start('scenePlay');
+            }
+        }, this);
 
         this.input.on('gameobjectover', function(pointer, gameObject){
-            console.log("Scene Menu | Object Over");
             if(gameObject == btnPlay) {
-                btnPlay.setTint(0x616161);
+                btnPlay.setTint(0xcccccc);
             }
-        }, this);
-         this.input.on('gameobjectout', function(pointer, gameObject){
-            console.log("Scene Menu | Object Out");
-             if(gameObject == btnPlay) {
-                btnPlay.setTint(0xffffff);
-                btnClicked = true;
-            }
-        }, this);
-         this.input.on('gameobjectdown', function(pointer, gameObject){
-            console.log("Scene Menu | Object Click");
-             if(gameObject == btnPlay) {
-                btnPlay.setTint(0x616161);
-                btnClicked = true;
-            }
-        }, this);
-         this.input.on('gameobjectup', function(pointer, gameObject){
-            console.log("Scene Menu | Object End Click");
-             if(gameObject == btnPlay) {
-                btnPlay.setTint(0xffffff);
-
-                // Sesuaikan nama scene dengan yang sebelumnya di buat
-                this.scene.start('scenePlay');
-            }
-        }, this);
-         this.input.on('pointerup', function(pointer, gameObject){
-            console.log("Scene Menu | Mouse Up");
-            btnClicked = false;
         }, this);
 
+        this.input.on('gameobjectout', function(pointer, gameObject){
+            if(gameObject == btnPlay) {
+                btnPlay.setTint(0xffffff);
+            }
+        }, this);
+
+        // --- PANEL HIGHSCORE ---
+        let highScore = localStorage["highscore"] || 0;
+        this.panel_highscore = this.add.image(X_POSITION.CENTER, 60, 'panel_skor');
+        this.panel_highscore.setOrigin(0.5);
+        this.panel_highscore.setDepth(10);
+        this.panel_highscore.setAlpha(0.8);
+
+        this.label_highscore = this.add.text(this.panel_highscore.x + 25, this.panel_highscore.y, highScore);
+        this.label_highscore.setOrigin(0.5);
+        this.label_highscore.setDepth(10);
+        this.label_highscore.setFontSize(30);
+        this.label_highscore.setTint(0xff732e);
     },
-    update(){}
+    update: function(){}
 });
